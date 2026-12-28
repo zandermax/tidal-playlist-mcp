@@ -85,7 +85,7 @@ def test_stdio_initialization_and_tool_discovery_are_json_rpc():
         response = receive()
         assert response["id"] == 2
         assert {tool["name"] for tool in response["result"]["tools"]} == {
-            "list_collection", "get_playlist", "list_playlist_items",
+            "list_collection", "get_playlist", "list_playlist_items", "sync_index", "search_index",
         }
     finally:
         process.stdin.close()

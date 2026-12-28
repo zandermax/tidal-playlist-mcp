@@ -51,8 +51,34 @@ Log in separately before starting it.
 - `list_playlist_items(playlist_id, offset=0)` lists tracks and videos in order,
   including repeated occurrences.
 
+- `sync_index(max_seconds=40)` updates the local index of every playlist. Call it
+  again while `remaining` is above 0.
+- `search_index(query, limit=50)` finds the playlists containing a track, matching
+  every word of the query against title and artists.
+
 Listings follow up to 100 service pages per call. Check `complete`; if false,
 use `next_cursor` or `next_offset` when supplied. A full collection page with
 no verifiable continuation or total is explicitly incomplete. Errors and
 inconsistent pagination are reported instead of silently truncating data.
 Live nested-folder and pagination behavior has not yet been verified.
+
+## Local index
+
+TIDAL offers no search within playlists, so the index keeps a local copy to
+search instead. Only playlists that are new, or whose update time or size
+changed, are fetched again. Nothing refreshes it automatically: `synced_at`
+shows its age, and `index_complete` is false if a sync is unfinished or a
+playlist failed.
+
+It is stored in `~/.cache/tidal-playlist-mcp`, outside the repository, and holds
+no credentials. Set `TIDAL_PLAYLIST_INDEX_DIR` to use another folder; keep that
+folder out of Git. The files can also be read directly:
+
+- `tracks.tsv`: one row per playlist entry, for `grep`
+- `playlists.json`: the same entries with playlist metadata and sync status
+
+To sync everything in one go from a terminal:
+
+```sh
+.venv/bin/python -m tidal_playlist_mcp.index
+```
